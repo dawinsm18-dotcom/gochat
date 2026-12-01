@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"os"
@@ -8,6 +9,16 @@ import (
 )
 
 func main() {
+
+	// Connect PostgreSQL
+	dbPool, err := connectDB(context.Background())
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	defer dbPool.Close()
+
 	// Create the chat hub.
 	hub := newHub()
 
