@@ -20,7 +20,7 @@ func main() {
 	defer dbPool.Close()
 
 	// Create the chat hub.
-	hub := newHub()
+	hub := newHub(dbPool)
 
 	// Start the hub in a separate goroutine.
 	go hub.run()

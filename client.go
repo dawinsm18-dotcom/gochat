@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"strings"
@@ -69,6 +70,31 @@ func serveWs(hub *Hub, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Save the username in PostgreSQL.
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+
+	err = saveUser(ctx, hub.dbPool, username)
+
+	cancel()
+
+	if err != nil {
+		log.Println("Failed to save user:", err)
+
+		// Remove the client from the Hub.
+		hub.unregister <- client
+
+		conn.WriteJSON(Message{
+			Type: "error",
+			Text: "Unable to register user. Please try again.",
+		})
+
+		conn.Close()
+		return
+	}
+
+	log.Println("User successfully registered in PostgreSQL:", username)
+
+	// Start WebSocket read and write operations.
 	go client.writePump()
 	go client.readPump()
 }

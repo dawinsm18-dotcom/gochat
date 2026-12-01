@@ -5,6 +5,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Message struct {
@@ -20,6 +22,7 @@ type Hub struct {
 	broadcast  chan Message
 	register   chan *Client
 	unregister chan *Client
+	dbPool     *pgxpool.Pool
 
 	// Stores usernames that have connected during this server session.
 	previousUsers map[string]string
@@ -27,13 +30,14 @@ type Hub struct {
 	mu sync.RWMutex
 }
 
-func newHub() *Hub {
+func newHub(dbPool *pgxpool.Pool) *Hub {
 	return &Hub{
 		clients:       make(map[*Client]bool),
 		broadcast:     make(chan Message, 256),
 		register:      make(chan *Client),
 		unregister:    make(chan *Client),
 		previousUsers: make(map[string]string),
+		dbPool:        dbPool,
 	}
 }
 
