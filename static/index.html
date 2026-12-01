@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>real time texting web</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <header>
+        <div class="logo">Komali group</div>
+        <div class="status">
+            <span class="status-dot"></span>
+            <span id="connectionStatus">not yet connected</span>
+        </div>
+    </header>
+
+    <main>
+
+        <section id="loginScreen" class="login-screen">
+            <div class="login-card">
+
+                <h1>vanakam da mapla!</h1>
+
+                <p>free text with anyone.don't be fake</p>
+
+                <input
+                    type="text"
+                    id="username"
+                    placeholder=""
+                    maxlength="30"
+                    autocomplete="off"
+                >
+
+                <button id="joinBtn">Join clan</button>
+
+                <p id="loginError" class="error"></p>
+
+            </div>
+        </section>
+
+
+<section id="chatScreen" class="chat-screen hidden">
+
+    <div class="chat-heading">
+        <div>
+            <h2>chatting...</h2>
+            <p>Messages are delivered instantly.</p>
+        </div>
+
+        <button id="leaveBtn" class="leave-btn">
+            exxit
+        </button>
+    </div>
+
+    <div class="chat-layout">
+
+        <!-- LEFT SIDEBAR: ACTIVE USERS -->
+        <aside class="users-panel">
+
+            <h3>
+                online :
+                <span id="onlineCount">0</span>
+            </h3>
+
+            <div id="activeUsers"></div>
+
+        </aside>
+
+
+        <!-- CENTER: CHAT -->
+        <div class="conversation">
+
+            <div id="messages" class="messages">
+                <div class="welcome-message">
+                    pesalama!
+                </div>
+            </div>
+
+            <form id="messageForm" class="message-form">
+
+                <input
+                    type="text"
+                    id="messageInput"
+                    placeholder="Write a message..."
+                    maxlength="2000"
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit">podu msga</button>
+
+            </form>
+
+        </div>
+
+
+        <!-- RIGHT SIDEBAR: PREVIOUS USERS -->
+        <aside class="history-panel">
+
+            <h3>alumni users</h3>
+
+            <button id="historyBtn" class="history-btn">
+                Show Previous Users
+            </button>
+
+            <div id="previousUsers" class="previous-users hidden">
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+
+
+
+    </main>
+
+    <footer>
+        Built with Go, WebSocket and Docker and the url with cloudflare
+    </footer>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
