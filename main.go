@@ -3,26 +3,48 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 	"time"
 )
 
 func main() {
+	// Create the chat hub.
 	hub := newHub()
 
+	// Start the hub in a separate goroutine.
 	go hub.run()
 
-	http.Handle("/", http.FileServer(http.Dir("./static")))
+	// Create an independent HTTP router.
+	mux := http.NewServeMux()
 
-	http.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
+	// Serve frontend files.
+	mux.Handle("/", http.FileServer(http.Dir("./static")))
+
+	// WebSocket endpoint.
+	mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
 		serveWs(hub, w, r)
 	})
 
+	// Read the port assigned by the hosting platform.
+	port := os.Getenv("PORT")
+
+	// Use 8080 during local development.
+	if port == "" {
+		port = "8080"
+	}
+
+	// Configure the HTTP server.
 	server := &http.Server{
-		Addr:              ":8080",
+		Addr:              ":" + port,
+		Handler:           mux,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	log.Println("GoChat server running on port 8080")
+	log.Printf("GoChat server running on port %s", port)
 
-	log.Fatal(server.ListenAndServe())
+	// Start the server.
+	if err := server.ListenAndServe(); err != nil &&
+		err != http.ErrServerClosed {
+		log.Fatal("Server error: ", err)
+	}
 }

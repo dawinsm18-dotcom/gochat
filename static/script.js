@@ -23,6 +23,7 @@ const messageInput = document.getElementById("messageInput");
 let socket = null;
 let username = "";
 
+// Update connection status.
 function setStatus(connected) {
     connectionStatus.textContent =
         connected ? "Connected" : "Disconnected";
@@ -30,6 +31,7 @@ function setStatus(connected) {
     statusDot.classList.toggle("connected", connected);
 }
 
+// Update currently active users.
 function updateActiveUsers(users) {
     activeUsers.replaceChildren();
     onlineCount.textContent = users.length;
@@ -43,6 +45,7 @@ function updateActiveUsers(users) {
         avatar.textContent = name.charAt(0).toUpperCase();
 
         const userName = document.createElement("span");
+
         userName.textContent =
             name.toLowerCase() === username.toLowerCase()
                 ? name + " (You)"
@@ -59,6 +62,7 @@ function updateActiveUsers(users) {
     });
 }
 
+// Update previous users.
 function updatePreviousUsers(users) {
     previousUsers.replaceChildren();
 
@@ -84,6 +88,7 @@ function updatePreviousUsers(users) {
     });
 }
 
+// Display received chat messages.
 function addMessage(data) {
     const message = document.createElement("div");
 
@@ -115,8 +120,14 @@ function addMessage(data) {
     messages.scrollTop = messages.scrollHeight;
 }
 
+// Connect to GoChat WebSocket server.
 function connect() {
-    if (socket && socket.readyState !== WebSocket.CLOSED) {
+
+    // Prevent duplicate connections.
+    if (
+        socket &&
+        socket.readyState !== WebSocket.CLOSED
+    ) {
         return;
     }
 
@@ -128,27 +139,37 @@ function connect() {
         return;
     }
 
+    // Automatically detect local or deployed environment.
     const protocol =
         location.protocol === "https:" ? "wss:" : "ws:";
 
+    // Use the same domain as the Go server.
     const url =
         `${protocol}//${location.host}/ws?username=${encodeURIComponent(username)}`;
 
-    socket = new WebSocket(url);
+    const ws = new WebSocket(url);
+
+    socket = ws;
 
     joinBtn.disabled = true;
     loginError.textContent = "Connecting...";
 
-    socket.onopen = function () {
+    // Connection established.
+    ws.onopen = function () {
+
         loginScreen.classList.add("hidden");
         chatScreen.classList.remove("hidden");
 
         loginError.textContent = "";
+
         setStatus(true);
+
         messageInput.focus();
     };
 
-    socket.onmessage = function (event) {
+    // Receive messages from Go backend.
+    ws.onmessage = function (event) {
+
         try {
             const data = JSON.parse(event.data);
 
@@ -166,41 +187,61 @@ function connect() {
 
             else if (data.type === "error") {
                 loginError.textContent = data.text;
-                socket.close();
+                ws.close();
             }
 
         } catch (error) {
-            console.error("Invalid WebSocket message:", error);
+            console.error(
+                "Invalid WebSocket message:",
+                error
+            );
         }
     };
 
-    socket.onclose = function () {
+    // Connection closed.
+    ws.onclose = function () {
+
         setStatus(false);
+
         updateActiveUsers([]);
 
-        joinBtn.disabled = false;
-        socket = null;
+        // Avoid changing the state of a newer connection.
+        if (socket === ws) {
+            socket = null;
 
-        chatScreen.classList.add("hidden");
-        loginScreen.classList.remove("hidden");
+            joinBtn.disabled = false;
+
+            chatScreen.classList.add("hidden");
+            loginScreen.classList.remove("hidden");
+        }
     };
 
-    socket.onerror = function (error) {
+    // Connection error.
+    ws.onerror = function (error) {
+
         console.error("WebSocket error:", error);
-        loginError.textContent = "Connection failed. Check the server.";
+
+        loginError.textContent =
+            "Connection failed. Check the server.";
+
         setStatus(false);
     };
 }
 
+// Join button.
 joinBtn.addEventListener("click", connect);
 
+// Enter username using keyboard.
 usernameInput.addEventListener("keydown", function (event) {
+
     if (event.key === "Enter") {
         connect();
     }
 });
 
+// Send chat messages.
 messageForm.addEventListener("submit", function (event) {
+
     event.preventDefault();
 
     const text = messageInput.value.trim();
@@ -219,7 +260,9 @@ messageForm.addEventListener("submit", function (event) {
     messageInput.focus();
 });
 
+// Toggle previous users.
 historyBtn.addEventListener("click", function () {
+
     previousUsers.classList.toggle("hidden");
 
     historyBtn.textContent =
@@ -228,7 +271,9 @@ historyBtn.addEventListener("click", function () {
             : "Hide Previous Users";
 });
 
+// Leave chat.
 leaveBtn.addEventListener("click", function () {
+
     if (socket) {
         socket.close();
     }
